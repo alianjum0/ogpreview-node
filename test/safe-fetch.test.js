@@ -77,7 +77,11 @@ test("applies bounded request settings and accepts HTML", async () => {
     },
   };
 
-  const html = await fetchPage("https://example.test/page", { client });
+  const { html, finalUrl } = await fetchPage("https://example.test/page", { client });
+  assert.equal(finalUrl, "https://example.test/page");
+  assert.throws(() => request.options.beforeRedirect({
+    protocol: "http:", hostname: "127.0.0.1", path: "/",
+  }), /Private and local/);
 
   assert.equal(html, "<html><title>Fixture</title></html>");
   assert.equal(request.url, "https://example.test/page");

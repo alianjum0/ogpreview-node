@@ -566,8 +566,8 @@ function createApp({
       throw error;
     }
     const requestedUrl = normalizeTargetUrl(value);
-    const html = await pageFetcher(requestedUrl);
-    return analyzeDocument(html, requestedUrl, { imageInspector, mode: "url" });
+    const document = await pageFetcher(requestedUrl);
+    return analyzeDocument(document, requestedUrl, { imageInspector, mode: "url" });
   };
 
   const analyzeSitemap = (value) => auditSite(value, { pageFetcher, sitemapFetcher });
