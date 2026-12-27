@@ -24,7 +24,7 @@ _A completed URL audit showing the analyzer, score summary, deterministic checks
 - Audits up to 10 same-origin sitemap pages for scores, failures, and duplicate metadata.
 - Validates JSON-LD syntax and reports detected Schema.org-style `@type` values.
 - Lists discovered Open Graph and Twitter metadata for inspection.
-- Resolves relative preview URLs against the audited page.
+- Resolves relative metadata against the final URL after redirects, including pages sampled from sitemaps.
 - Returns clear errors for invalid, unreachable, oversized, slow, or non-HTML targets.
 
 ## How it works
@@ -155,6 +155,8 @@ GET /api/analyze?url=https%3A%2F%2Fexample.com
 ```
 
 The response contains `schemaVersion`, the analyzed URL and source details, the score summary, normalized metadata, deterministic checks, and image-inspection results. API failures return a JSON `error` without exposing unexpected upstream details.
+
+The response preserves `source.requestedUrl` for replay. Both `url` and `source.finalUrl` identify the destination used for analysis. Sitemap entries retain their original URL.
 
 Download the same URL audit as Markdown:
 
