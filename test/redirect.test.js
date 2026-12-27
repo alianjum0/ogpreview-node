@@ -16,11 +16,12 @@ const html = `<link rel="canonical" href="./">
 
 function fixture(destination) {
   const client = {
-    async get() {
+    async get(_url, options) {
+      const { protocol, hostname, pathname } = new URL(destination);
+      options.beforeRedirect({ protocol, hostname, path: pathname });
       return {
         headers: { "content-type": "text/html" },
         data: html,
-        request: { res: { responseUrl: destination } },
       };
     },
   };
@@ -45,6 +46,8 @@ test("the Node transport retains the last URL through multiple redirects", async
   const httpAgent = new http.Agent();
   httpAgent.createConnection = () => net.connect(server.address().port, "127.0.0.1");
   const client = axios.create({ httpAgent });
+  const direct = "http://example.test/article?q=1#chapter";
+  assert.equal((await fetchPage(direct, { client })).finalUrl, direct);
   const page = await fetchPage("http://example.test/start", { client });
   assert.deepEqual(page, { html, finalUrl: "http://www.example.test/store/?id=2" });
 });
@@ -75,7 +78,7 @@ test("sampled pages resolve metadata at their destination and keep the sitemap e
   assert.equal(page.metadata.openGraphImage, finalUrl + "preview.jpg");
 });
 
-test("invalid destination metadata is rejected without disclosing the URL", async () => {
+test("a private redirect is rejected without disclosing the URL", async () => {
   const { body } = await request(fixture("http://127.0.0.1/secret"))
     .get("/api/analyze").query({ url: requestedUrl }).expect(400);
   assert.doesNotMatch(body.error, /secret|127\.0\.0\.1/);
